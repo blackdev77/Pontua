@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Perfil {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  role      String   // 'funcionario', 'gestor', 'admin'
+  criadoEm  DateTime @default(now())
+
+  funcionarios Funcionario[]
+}
+
+model Empresa {
+  id           String   @id @default(uuid())
+  cnpj         String   @unique
+  razaoSocial  String
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+
+  funcionarios Funcionario[]
+  jornadas     Jornada[]
+}
+
+model Funcionario {
+  id           String   @id @default(uuid())
+  perfilId     String
+  empresaId    String
+  gestorId     String?
+  jornadaId    String?
+  nomeCompleto String
+  cpf          String   @unique
+  dataAdmissao DateTime @default(now())
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+
+  perfil       Perfil   @relation(fields: [perfilId], references: [id])
+  empresa      Empresa  @relation(fields: [empresaId], references: [id])
+  jornada      Jornada? @relation(fields: [jornadaId], references: [id])
+  
+  gestor       Funcionario?  @relation("GestorParaFuncionario", fields: [gestorId], references: [id])
+  liderados    Funcionario[] @relation("GestorParaFuncionario")
+
+  registrosPonto RegistroPonto[]
+  ajustesFeitos  AjustePonto[]   @relation("FuncionarioAjuste")
+  ajustesAprov   AjustePonto[]   @relation("GestorAprovador")
+}
+
+model Jornada {
+  id                   String   @id @default(uuid())
+  empresaId            String
+  nome                 String
+  tipo                 String   // 'fixa', 'flexivel'
+  cargaHorariaDiaria   Int      // minutos
+  toleranciaMinutos    Int      @default(10)
+
+  empresa      Empresa       @relation(fields: [empresaId], references: [id])
+  funcionarios Funcionario[]
+}
+
+model RegistroPonto {
+  id              String   @id @default(uuid())
+  funcionarioId   String
+  dataHora        DateTime
+  tipo            String   // 'entrada', 'inicio_intervalo', 'fim_intervalo', 'saida'
+  origem          String   // 'web', 'app', 'manual_ajuste'
+  hashComprovante String   @unique
+  status          String   @default("valido") // 'valido', 'desconsiderado_por_ajuste'
+  criadoEm        DateTime @default(now())
+
+  funcionario     Funcionario @relation(fields: [funcionarioId], references: [id])
+  
+  ajustesOriginais AjustePonto[] @relation("RegistroOriginal")
+  ajustesNovos     AjustePonto[] @relation("RegistroNovo")
+}
+
+model AjustePonto {
+  id                 String   @id @default(uuid())
+  funcionarioId      String
+  gestorId           String?
+  registroOriginalId String?
+  registroNovoId     String?
+  tipoAjuste         String   // 'esquecimento', 'atestado', 'abono'
+  motivo             String
+  status             String   @default("pendente") // 'pendente', 'aprovado', 'reprovado'
+  dataSolicitacao    DateTime @default(now())
+  dataDecisao        DateTime?
+
+  funcionario      Funcionario    @relation("FuncionarioAjuste", fields: [funcionarioId], references: [id])
+  gestor           Funcionario?   @relation("GestorAprovador", fields: [gestorId], references: [id])
+  registroOriginal RegistroPonto? @relation("RegistroOriginal", fields: [registroOriginalId], references: [id])
+  registroNovo     RegistroPonto? @relation("RegistroNovo", fields: [registroNovoId], references: [id])
+}
