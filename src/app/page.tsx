@@ -36,7 +36,7 @@ export default function LoginPage() {
           <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px', background: 'var(--brand-500)', color: 'white', marginBottom: '1rem', boxShadow: 'var(--shadow-md)' }}>
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
-          <h1 className="text-h2">BlackDev Ponto</h1>
+          <h1 className="text-h2">Pontua</h1>
           <p className="text-muted" style={{ marginTop: '0.5rem' }}>Acesse sua conta para continuar</p>
         </div>
 

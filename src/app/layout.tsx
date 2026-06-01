@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BlackDev Ponto",
+  title: "Pontua",
   description: "Sistema premium de controle de ponto eletrônico",
 };
 
